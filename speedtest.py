@@ -2,69 +2,78 @@ import json
 import random
 import time
 
-def run_speedtext(custom_words):
-    items = list(custom_words.items())
-    random.shuffle(items)
-    score = 0
-    start_time = time.time()
-    
-    print("\n" + "="*30)
-    print("🚀 ПОЕХАЛИ! (Пиши перевод на русском)")
-    
-    for eng, rus in items:
-        print(f"\n🇬🇧 Word: {eng}")
-        user_input = input("🇷🇺 Перевод: ")
+class SpeedGame:
+    def __init__(self):
+        print("🔧 Инициализация игры...")
+        # Загружаем базу данных при создании объекта
+        try:
+            with open('words.json', 'r', encoding='utf-8') as f:
+                self.data = json.load(f)
+            print("✅ База слов загружена.")
+        except FileNotFoundError:
+            print("⚠️ Файл не найден! Использую резервную базу.")
+            self.data = {
+                "easy": {"cat": "кот", "dog": "собака"},
+                "hard": {"python": "питон", "java": "джава"},
+                "standard": {"code": "код", "bug": "баг"}
+            }
         
-        if user_input.strip().lower() == rus:
-            print("✅ Верно!")
-            score += 1
+    def play_round(self, mode):
+        # 1. Выбираем словарь
+        if mode == '1':
+            words_dict = self.data['easy']
+        elif mode == '2':
+            words_dict = self.data['hard']
         else:
-            print(f"❌ Ошибка! Правильно: {rus}")
+            words_dict = self.data['standard']
             
-    end_time = time.time()
-    total_time = round(end_time - start_time, 2)
-    
-    print("\n" + "="*30)
-    print(f"🏁 Результат: {score} из {len(items)}")
-    print(f"⏱️ Время: {total_time} сек")
-    print("="*30)
+        # 2. Подготовка раунда
+        items = list(words_dict.items())
+        random.shuffle(items)
+        
+        self.score = 0
+        start_time = time.time()
+        
+        print("\n" + "="*30)
+        print("🚀 ПОЕХАЛИ! (Пиши перевод на русском)")
 
-# --- MAIN LOOP ---
+        # 3. Игровой цикл
+        for eng, rus in items:
+            print(f'\n🇬🇧 Word: {eng}')
+            user_input = input("🇷🇺 Перевод: ")
 
-try:
-    with open('words.json', 'r', encoding='utf-8') as f:
-        data = json.load(f)
-        print("✅ Файл words.json успешно загружен.")
-except FileNotFoundError:
-    print("⚠️ Файл не найден! Загружаю аварийный словарь.")
-    # СОЗДАЕМ data ВРУЧНУЮ, чтобы программа не упала дальше
-    data = {
-        "easy": {"cat": "кот", "dog": "собака", "car": "машина"},
-        "hard": {"python": "питон", "error": "ошибка", "loop": "цикл"},
-        "standard": {"hello": "привет", "world": "мир"}
-    }
+            if user_input.strip().lower() == rus:
+                print('✅ Верно')
+                self.score += 1
+            else:
+                # Исправил f-строку тут
+                print(f'❌ Неверно! Правильно: {rus}')          
+        
+        # 4. Итоги
+        end = time.time()
+        total_time = round(end - start_time, 2)
 
-# Теперь data существует в любом случае (либо из файла, либо аварийная)
-easy_words = data['easy']
-hard_words = data['hard']
-my_words = data['standard']
+        print('\n' + "="*30)
+        print(f'🏆 Результат: {self.score} / {len(items)}')
+        print(f'⏱️ Время: {total_time} секунд')
+        print("="*30)   
 
-while True:
-    print("\nМеню:")
-    print("1. Легкий")
-    print("2. Сложный")
-    print("3. Стандартный")
-    
-    choice = input("Выберите уровень (1-3): ")
-    
-    if choice == '1':
-        run_speedtext(easy_words)
-    elif choice == '2':
-        run_speedtext(hard_words)
-    else:
-        run_speedtext(my_words)
-    
-    replay = input("\nСыграем еще раз? (напиши 'нет' для выхода): ").lower()
-    if replay == 'нет' or replay == 'no':
-        print("Спасибо за игру! 👋")
-        break
+# --- MAIN BLOCK ---
+if __name__ == "__main__":
+    # Создаем объект ОДИН раз
+    my_game = SpeedGame()
+
+    while True:
+        print("\n=== МЕНЮ ===")
+        print("1. Легкий")
+        print("2. Сложный")
+        print("3. Стандартный")
+        
+        user_choice = input("Твой выбор: ")
+        
+        # Запускаем метод внутри объекта
+        my_game.play_round(user_choice)
+        
+        if input("\nСыграем еще? (да/нет): ").lower() != 'да':
+            print("Good game! 👋")
+            break
